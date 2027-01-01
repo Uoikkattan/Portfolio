@@ -5,12 +5,12 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
 ---
 
 <section class="hero" id="top">
-  <div class="stage">
+  <div class="stage" data-portrait-area>
     {crosses.map(({ x, y }) => (
       <i class:list={['cross', { inner: x > 49 && x < 1181 }]} style={`--x:${(x / 1231) * 100}%;--y:calc(${y} * var(--h))`} />
     ))}
     <span class="tri side l"></span><span class="tri left side r"></span>
-    <div class="bar"></div>
+    <div class="bar"><canvas data-portrait={hero.portrait.src} data-focus={hero.portrait.focus} aria-hidden="true"></canvas></div>
     <p class="welcome display">{hero.welcome[0]}<br />{hero.welcome[1]}</p>
     <div class="logo">{hero.logo ? <img src={hero.logo} alt={hero.name} width="440" height="440" /> : <span class="display">Logo</span>}</div>
     <h1>
@@ -33,20 +33,20 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
     color: var(--ink);
     overflow: clip;
   }
-  .stage { position: relative; height: calc(540 * var(--h)); }
+  .stage { --line: calc(366 * var(--h)); --word: calc(123 * var(--h)); position: relative; height: calc(540 * var(--h)); }
   .stage > * { position: absolute; }
-  .side { top: calc(277 * var(--h)); translate: 0 -50%; --tri: calc(1.45 * var(--u)); }
+  .side { top: var(--line); translate: 0 -50%; --tri: calc(1.45 * var(--u)); }
   .side.l { left: calc(49 * var(--u)); }
   .side.r { right: calc(49 * var(--u)); }
   .bar {
     left: 50%;
     translate: -50% 0;
-    width: calc(196 * var(--u));
+    width: calc(282 * var(--u));
     top: calc(75 * var(--h));
     height: calc(403 * var(--h));
     background: var(--red);
   }
-  .welcome { left: var(--edge); top: calc(76 * var(--h)); font-size: calc(24 * var(--u)); line-height: 1.13; }
+  .welcome { left: var(--edge); bottom: calc(100% - var(--line) + var(--word) / 2 + 0.55em); font-size: calc(30 * var(--u)); line-height: 1.13; }
   .logo {
     right: var(--edge);
     top: calc(75 * var(--h));
@@ -63,10 +63,11 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
   h1 {
     left: var(--edge);
     right: var(--edge);
-    top: calc(216 * var(--h));
-    height: calc(123 * var(--h));
+    top: calc(var(--line) - var(--word) / 2);
+    height: var(--word);
   }
-  canvas { width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .bar canvas { --zoom: 1.42; color: #f3e9e2; }
   .fallback { position: absolute; inset: calc(210 * var(--h)) 0 auto; text-align: center; font-size: 9vw; }
   .name, .role {
     top: calc(474 * var(--h));
@@ -79,7 +80,7 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
 
   @media (max-width: 900px) {
     .hero { --edge: 11%; }
-    .welcome { font-size: clamp(17px, 2.9vw, 26px); }
+    .welcome { font-size: clamp(17px, 3.1vw, 28px); }
     .logo { width: clamp(38px, 6vw, 54px); font-size: 7px; border-width: 3px !important; }
     .name, .role { font-size: clamp(9.5px, 1.6vw, 14px); }
     .logo:has(img) { width: clamp(82px, 11vw, 104px); }
@@ -92,21 +93,27 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
     .side.l { left: 3.5%; }
     .side.r { right: 3.5%; }
     .welcome { font-size: 15px; }
-    h1 { top: calc(235 * var(--h)); height: calc(84 * var(--h)); }
+    .stage { --word: calc(84 * var(--h)); }
   }
   /* Phones held upright: the title fills the first screen, the wheel the next. */
   @media (max-width: 760px) and (orientation: portrait) {
     .hero { --h: calc(100svh / 553); }
-    .stage { height: 100svh; scroll-snap-align: start; }
-    h1 { --word: clamp(64px, 21vw, 150px); top: calc(277 * var(--h) - var(--word) / 2); height: var(--word); }
-    .welcome { font-size: 3.9vw; }
-    .name, .role { top: calc(506 * var(--h)); font-size: clamp(11px, 3.4vw, 20px); }
+    /* Photo on the left, portrait bar on the right, the word across both. */
+    .stage { --line: calc(372 * var(--h)); --word: clamp(64px, 21vw, 150px); height: 100svh; scroll-snap-align: start; }
+    .bar { left: auto; right: var(--edge); translate: none; width: 56%; top: calc(46 * var(--h)); height: calc(420 * var(--h)); }
+    .logo:has(img) { left: var(--edge); right: auto; top: calc(46 * var(--h)); width: 21vw; }
+    .bar canvas { --zoom: 1.06; }
+    .welcome { font-size: 4vw; }
+    .name, .role { top: calc(497 * var(--h)); font-size: clamp(11px, 3.4vw, 20px); }
+    .cross { display: none; }
   }
 </style>
 
 <script>
   import { warpWord } from '../scripts/warp-word';
+  import { dotPortrait } from '../scripts/dot-portrait';
   import { cardWheel } from '../scripts/card-wheel';
   document.querySelectorAll<HTMLCanvasElement>('canvas[data-word]').forEach(warpWord);
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-portrait]').forEach(dotPortrait);
   document.querySelectorAll<HTMLElement>('[data-wheel]').forEach(cardWheel);
 </script>

@@ -1,6 +1,7 @@
-import { reducedMotion, whenVisible } from './when-visible';
+import { reducedMotion } from './when-visible';
 
 const DWELL = 1500; // rest between automatic turns
+const FIRST_DWELL = 2600; // longer rest on the first card when the wheel comes into view
 const AUTO_MS = 1100;
 const DRAG_START = 6; // px before a press counts as a drag, so clicks still work
 const GLIDE = 0.35; // seconds of flick speed carried past release
@@ -46,10 +47,10 @@ export function cardWheel(root: HTMLElement) {
     clearTimeout(timer);
   }
 
-  function schedule() {
+  function schedule(wait = DWELL) {
     clearTimeout(timer);
     if (!visible || held || reducedMotion.matches) return;
-    timer = window.setTimeout(() => animate(Math.round(turn) + 1, AUTO_MS, easeInOut), DWELL);
+    timer = window.setTimeout(() => animate(Math.round(turn) + 1, AUTO_MS, easeInOut), wait);
   }
 
   function animate(to: number, ms: number, ease: (t: number) => number) {
@@ -165,11 +166,18 @@ export function cardWheel(root: HTMLElement) {
     schedule();
   });
 
-  whenVisible(root, (v) => {
-    visible = v;
-    if (v) schedule();
-    else clearTimeout(timer);
-  });
-  reducedMotion.addEventListener('change', schedule);
+  /* ---- Turn only once the wheel is properly in view, always starting from the first card ---- */
+  new IntersectionObserver(([entry]) => {
+    const shown = entry.intersectionRect.height;
+    const inView = shown > 0 && (entry.intersectionRatio >= 0.55 || shown >= innerHeight * 0.6);
+    if (inView === visible) return;
+    visible = inView;
+    if (inView) return schedule(FIRST_DWELL);
+    stop();
+    if (held) return;
+    turn = 0;
+    render();
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(root);
+  reducedMotion.addEventListener('change', () => schedule());
   render();
 }

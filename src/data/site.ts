@@ -29,6 +29,8 @@ export const hero = {
   /** Square logo; empty shows a placeholder ring. */
   logo: '/media/logo-portrait.webp' as string | undefined,
   ringText: 'Portfolio',
+  /** Drawn as dots in the red bar: a light-on-black cut-out. `focus` is the point to keep in view (x, y from 0 to 1). */
+  portrait: { src: '/media/hero-dots.webp', focus: '0.5 0.42' },
 };
 
 export const contact = {
