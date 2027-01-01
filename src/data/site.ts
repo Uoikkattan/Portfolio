@@ -18,7 +18,7 @@ export const site = {
   description: 'Portfolio of Uoikkattan S, a B.Tech AI & Data Science student.',
   lang: 'en',
   /** 1200 x 630 picture shown when the link is shared. */
-  shareImage: '/share.jpg',
+  shareImage: '/share.jpg?v=2',
 };
 
 export const hero = {
