@@ -44,9 +44,12 @@ const { id, title, subtitle, description, stack, links, cover, blocks } = Astro.
   .cover :global(img) { object-position: left top; }
 
   @media (max-width: 760px) {
-    .split { grid-template-columns: 1fr; }
+    .split { grid-template-columns: minmax(0, 1fr); }
     .copy { min-height: 300px; padding: 48px 24px 40px; }
     h2 { font-size: 22px; }
-    .cover { aspect-ratio: 1.11; }
+    .cover { width: 100%; aspect-ratio: 1.11; align-self: start; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .split { grid-template-rows: 1fr auto; min-height: calc(100lvh - var(--nav-h)); scroll-snap-align: start; }
   }
 </style>

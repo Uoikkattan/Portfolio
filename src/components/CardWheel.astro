@@ -156,6 +156,17 @@ const ring = Array(6).fill(hero.ringText).join(' • ') + ' • ';
 
   @media (max-width: 900px) { .wheel { --w: calc(100vw / 900); } }
   @media (max-width: 600px) { .wheel { --w: calc(100vw / 560); } }
+  /* Phones held upright: the wheel has a screen of its own. */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .wheel {
+      --w: min(100vw / 430, 100svh / 790);
+      --shift: calc((100svh - 774 * var(--w)) / 2);
+      height: 100lvh;
+      scroll-snap-align: start;
+      scroll-margin-top: calc(-1 * var(--nav-h)); /* the top bar is hidden here */
+    }
+    .dial, .spin { top: calc(768 * var(--w) + var(--shift)); }
+  }
 
   @keyframes dial { to { rotate: 1turn; } }
   @media (prefers-reduced-motion: reduce) {

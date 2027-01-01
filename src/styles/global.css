@@ -103,6 +103,11 @@ img, video, canvas, svg { display: block; max-width: 100%; }
     linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
 }
 
+/* Phones settle on the start of a page when a swipe ends near one. */
+@media (max-width: 760px) and (orientation: portrait) {
+  html { scroll-snap-type: y proximity; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }

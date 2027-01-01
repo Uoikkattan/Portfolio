@@ -94,6 +94,14 @@ const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y
     .welcome { font-size: 15px; }
     h1 { top: calc(235 * var(--h)); height: calc(84 * var(--h)); }
   }
+  /* Phones held upright: the title fills the first screen, the wheel the next. */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .hero { --h: calc(100svh / 553); }
+    .stage { height: 100svh; scroll-snap-align: start; }
+    h1 { --word: clamp(64px, 21vw, 150px); top: calc(277 * var(--h) - var(--word) / 2); height: var(--word); }
+    .welcome { font-size: 3.9vw; }
+    .name, .role { top: calc(506 * var(--h)); font-size: clamp(11px, 3.4vw, 20px); }
+  }
 </style>
 
 <script>

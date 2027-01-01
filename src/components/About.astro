@@ -104,4 +104,7 @@ import { about, contact } from '../data/site';
     .skills, .certificates { margin-top: 48px; }
     .skills ul { gap: 8px 28px; margin-top: 12px; }
   }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .col { min-height: calc(100lvh - var(--nav-h)); scroll-snap-align: start; }
+  }
 </style>

@@ -41,6 +41,9 @@ const crosses = [4, 96].flatMap((x) => [14, 86].map((y) => `--x:${x}%;--y:${y}%`
   .end :global(.links li:last-child) { flex-basis: 100%; }
   .end :global(.links li:last-child a) { width: max-content; margin-inline: auto; }
   @media (max-width: 760px) { .bar { width: 28%; } }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .end { min-height: calc(100lvh - var(--nav-h)); scroll-snap-align: start; }
+  }
   /* Keep the first four buttons on one row on phones. */
   @media (max-width: 520px) {
     .end { padding-inline: 16px; }
