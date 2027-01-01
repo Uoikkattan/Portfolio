@@ -41,6 +41,8 @@ export const contact = {
   phone: '+91 80156 99152',
   /** Photo on the card that opens from the phone number. */
   photo: '/media/me-card.webp',
+  /** Drawn as lines in the closing section: a cut-out where brighter means more ink. */
+  portrait: '/media/contact-lines.webp',
   links: [
     { label: 'GitHub', url: 'https://github.com/Uoikkattan' },
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/uoikkattan' },
@@ -65,6 +67,13 @@ export const about = {
         'My focus is full stack development. I enjoy building reliable, responsive web apps, connecting APIs and solving practical problems for the people who use them.',
       ],
     },
+  ],
+  /** Listed under the last entry of `bios`. */
+  focus: [
+    { title: 'Front end', text: 'Clean, responsive pages that work on any screen' },
+    { title: 'Back end', text: 'APIs, sign-in and server logic' },
+    { title: 'Databases', text: 'Well-organised data that apps can rely on' },
+    { title: 'AI features', text: 'Useful AI tools built into real apps' },
   ],
   /** Rename the heading to 'Work experience' once there is some to show. */
   timeline: {

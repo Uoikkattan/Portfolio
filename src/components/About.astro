@@ -13,6 +13,9 @@ import { about, contact } from '../data/site';
         {bio.paragraphs.map((p) => <p set:html={p} />)}
       </div>
     ))}
+    <dl class="focus">
+      {about.focus.map(({ title, text }) => <div><dt class="display">{title}</dt><dd>{text}</dd></div>)}
+    </dl>
     <div class="contact">
       <Heading>Contact</Heading>
       <p><EmailLink /></p>
@@ -71,7 +74,9 @@ import { about, contact } from '../data/site';
   }
   .bio p + p { margin-top: 1.28em; }
   .bio + .bio { margin-top: calc(38 * var(--u)); }
-  .bio + .bio p { color: #8a8a8a; }
+  .focus { margin-top: calc(24 * var(--u)); border-top: 1px solid #3a3a3a; }
+  .focus div { display: grid; grid-template-columns: 9.5em 1fr; align-items: baseline; gap: 0 1em; padding: 0.8em 0; border-bottom: 1px solid #3a3a3a; }
+  .focus dt { color: var(--red); font-size: 0.86em; }
   .contact { margin-top: auto; padding-top: calc(44 * var(--u)); }
   .contact p { margin-top: calc(14 * var(--u)); }
   .contact p + p { margin-top: 0.3em; }
@@ -98,6 +103,8 @@ import { about, contact } from '../data/site';
     .col { padding: 56px 24px 56px 44px; }
     .pill { margin: 20px 0 14px; }
     .bio + .bio { margin-top: 36px; }
+    .focus { margin-top: 22px; }
+    .focus div { grid-template-columns: 1fr; gap: 0.3em; }
     .contact { padding-top: 48px; }
     .contact p { margin-top: 14px; }
     .period { margin: 24px 0 12px; }

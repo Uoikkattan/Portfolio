@@ -1,38 +1,41 @@
 ---
 import LinkPills from './LinkPills.astro';
 import { contact } from '../data/site';
-const crosses = [4, 96].flatMap((x) => [14, 86].map((y) => `--x:${x}%;--y:${y}%`));
+const crosses = [6, 94].flatMap((x) => [14, 86].map((y) => `--x:${x}%;--y:${y}%`));
 ---
 
 <section class="end" id="contact" aria-labelledby="contact-title">
-  {crosses.map((style) => <i class="cross" style={style} />)}
-  <span class="tri side l"></span><span class="tri left side r"></span>
-  <div class="bar"></div>
-  <h2 class="display" id="contact-title">{contact.heading}</h2>
-  <p>{contact.text}</p>
-  <LinkPills links={contact.links} class="links" email phone />
+  <div class="words">
+    {crosses.map((style) => <i class="cross" style={style} />)}
+    <h2 class="display" id="contact-title">{contact.heading}</h2>
+    <p>{contact.text}</p>
+    <LinkPills links={contact.links} class="links" email phone />
+  </div>
+  <div class="picture"><canvas data-lines={contact.portrait} aria-hidden="true"></canvas></div>
 </section>
 
 <style>
   .end {
+    display: grid;
+    grid-template-columns: 1.32fr 1fr;
+    min-height: max(440px, calc(554 * var(--u)), calc(100svh - var(--nav-h)));
+    background: var(--paper);
+    color: var(--ink);
+    text-align: center;
+  }
+  .words {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: clamp(20px, calc(26 * var(--u)), 42px);
-    min-height: max(440px, calc(554 * var(--u)), calc(100svh - var(--nav-h)));
+    min-width: 0;
     padding: 64px 40px;
-    background: var(--paper);
-    color: var(--ink);
-    text-align: center;
   }
-  .end > :global(:is(h2, p, ul)) { position: relative; }
-  .bar { position: absolute; left: 50%; top: 14%; bottom: 14%; width: 16%; translate: -50% 0; background: var(--red); }
-  .side { --tri: clamp(0.9px, calc(1.45 * var(--u)), 2px); position: absolute; top: 50%; translate: 0 -50%; }
-  .side.l { left: 4%; }
-  .side.r { right: 4%; }
-  h2 { font-size: clamp(36px, calc(104 * var(--u)), 170px); }
+  .picture { position: relative; background: var(--red); overflow: clip; }
+  canvas { --zoom: 1.12; position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); }
+  h2 { font-size: clamp(36px, calc(92 * var(--u)), 150px); }
   p { max-width: 34em; }
   .end :global(.links) { justify-content: center; }
   .end :global(.links :is(a, button, span)) { background: var(--paper); opacity: 1; }
@@ -40,14 +43,33 @@ const crosses = [4, 96].flatMap((x) => [14, 86].map((y) => `--x:${x}%;--y:${y}%`
   /* Resume sits alone on the second row. */
   .end :global(.links li:last-child) { flex-basis: 100%; }
   .end :global(.links li:last-child a) { width: max-content; margin-inline: auto; }
-  @media (max-width: 760px) { .bar { width: 28%; } }
-  @media (max-width: 760px) and (orientation: portrait) {
-    .end { min-height: calc(100lvh - var(--nav-h)); scroll-snap-align: start; }
+
+  @media (max-width: 760px) {
+    h2 { font-size: clamp(44px, 14.5vw, 100px); }
   }
-  /* Keep the first four buttons on one row on phones. */
+  /* Narrow side-by-side screens: keep the first four buttons on one row. */
+  @media (max-width: 1000px) {
+    .words { padding-inline: 16px; }
+    .end :global(.links) { gap: 12px 8px; }
+    .end :global(.links :is(a, button)) { padding-inline: 1.3em; }
+  }
+  /* Phones and tablets held upright: the portrait fills the top, edge to edge. */
+  @media (max-width: 1000px) and (orientation: portrait) {
+    .end { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: calc(100lvh - var(--nav-h)); }
+    .picture { order: -1; min-height: 46svh; }
+    .words { padding: 32px 16px 44px; gap: 18px; }
+    .cross { display: none; }
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    .end { scroll-snap-align: start; }
+  }
   @media (max-width: 520px) {
-    .end { padding-inline: 16px; }
     .end :global(.links) { gap: 12px 6px; font-size: clamp(10px, 2.9vw, 13px); }
     .end :global(.links :is(a, button)) { padding: 1.15em clamp(6px, 2.6vw, 14px); }
   }
 </style>
+
+<script>
+  import { linePortrait } from '../scripts/line-portrait';
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-lines]').forEach(linePortrait);
+</script>
