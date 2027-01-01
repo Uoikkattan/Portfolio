@@ -1,0 +1,50 @@
+---
+import LinkPills from './LinkPills.astro';
+import { contact } from '../data/site';
+const crosses = [4, 96].flatMap((x) => [14, 86].map((y) => `--x:${x}%;--y:${y}%`));
+---
+
+<section class="end" id="contact" aria-labelledby="contact-title">
+  {crosses.map((style) => <i class="cross" style={style} />)}
+  <span class="tri side l"></span><span class="tri left side r"></span>
+  <div class="bar"></div>
+  <h2 class="display" id="contact-title">{contact.heading}</h2>
+  <p>{contact.text}</p>
+  <LinkPills links={contact.links} class="links" email phone />
+</section>
+
+<style>
+  .end {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(20px, calc(26 * var(--u)), 42px);
+    min-height: max(440px, calc(554 * var(--u)), calc(100svh - var(--nav-h)));
+    padding: 64px 40px;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: center;
+  }
+  .end > :global(:is(h2, p, ul)) { position: relative; }
+  .bar { position: absolute; left: 50%; top: 14%; bottom: 14%; width: 16%; translate: -50% 0; background: var(--red); }
+  .side { --tri: clamp(0.9px, calc(1.45 * var(--u)), 2px); position: absolute; top: 50%; translate: 0 -50%; }
+  .side.l { left: 4%; }
+  .side.r { right: 4%; }
+  h2 { font-size: clamp(36px, calc(104 * var(--u)), 170px); }
+  p { max-width: 34em; }
+  .end :global(.links) { justify-content: center; }
+  .end :global(.links :is(a, button, span)) { background: var(--paper); opacity: 1; }
+  .end :global(.links :is(a, button):hover) { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  /* Resume sits alone on the second row. */
+  .end :global(.links li:last-child) { flex-basis: 100%; }
+  .end :global(.links li:last-child a) { width: max-content; margin-inline: auto; }
+  @media (max-width: 760px) { .bar { width: 28%; } }
+  /* Keep the first four buttons on one row on phones. */
+  @media (max-width: 520px) {
+    .end { padding-inline: 16px; }
+    .end :global(.links) { gap: 12px 6px; font-size: clamp(10px, 2.9vw, 13px); }
+    .end :global(.links :is(a, button)) { padding: 1.15em clamp(6px, 2.6vw, 14px); }
+  }
+</style>

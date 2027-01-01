@@ -1,0 +1,23 @@
+---
+interface Props { class?: string }
+---
+
+<h2 class:list={['heading display', Astro.props.class]}><i class="tri" aria-hidden="true"></i><slot /></h2>
+
+<style>
+  .heading {
+    position: relative;
+    color: var(--red);
+    font-size: clamp(18px, calc(22 * var(--u)), 38px);
+  }
+  .tri {
+    position: absolute;
+    right: calc(100% + 24 * var(--u));
+    top: 50%;
+    translate: 0 -50%;
+    color: #fff;
+  }
+  @media (max-width: 760px) {
+    .tri { --tri: 0.9px; right: calc(100% + 10px); }
+  }
+</style>

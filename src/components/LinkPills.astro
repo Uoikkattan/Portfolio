@@ -1,0 +1,26 @@
+---
+import type { Link } from '../data/types';
+import EmailLink from './EmailLink.astro';
+interface Props { links: Link[]; class?: string; /** Adds an Email button first. */ email?: boolean; /** Adds a Phone button that shows the phone card. */ phone?: boolean }
+const { links, class: cls, email, phone } = Astro.props;
+---
+
+<ul class:list={['pills display', cls]}>
+  {email && <li><EmailLink label="Email" /></li>}
+  {phone && <li><button popovertarget="phone-card">Phone</button></li>}
+  {links.map(({ label, url }) => (
+    <li>
+      {url
+        ? <a href={url} {...(/^https?:|\.pdf$/.test(url) && { target: '_blank', rel: 'noopener' })}>{label}</a>
+        : <span title="Link not added yet">{label}</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; font-size: clamp(11px, calc(11.5 * var(--u)), 18px); }
+  .pills :global(:is(a, button, span)) { display: block; padding: 0.85em 1.7em; border: 1.5px solid; border-radius: 99px; }
+  .pills :global(span) { border-style: dashed; opacity: 0.6; }
+  .pills :global(:is(a, button)) { transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .pills :global(:is(a, button):hover) { background: var(--red); border-color: var(--red); color: var(--ink); }
+</style>

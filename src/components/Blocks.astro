@@ -1,0 +1,151 @@
+---
+import type { Block } from '../data/types';
+import MediaSlot from './MediaSlot.astro';
+interface Props { blocks: Block[] }
+const { blocks } = Astro.props;
+---
+
+{blocks.map((b) => {
+  switch (b.kind) {
+    case 'wide':
+      return <div class="stack">{b.items.map((i) => <MediaSlot {...i} />)}</div>;
+    case 'column':
+      return <div class="stack column">{b.items.map((i) => <MediaSlot {...i} />)}</div>;
+    case 'video':
+      return <div class="video"><MediaSlot {...b.item} /></div>;
+    case 'grid':
+      return (
+        <div class:list={['grid', `cols-${b.columns}`, { spaced: b.spaced }]}>
+          {b.items.map((i) => <MediaSlot {...i} />)}
+        </div>
+      );
+    case 'justified':
+      return (
+        <div class="stack">
+          {b.rows.map((row) => (
+            <div class="row">
+              {row.map((i) => <div style={`flex:${i.ratio} 1 0`}><MediaSlot {...i} /></div>)}
+            </div>
+          ))}
+        </div>
+      );
+    case 'captioned':
+      return (
+        <div class="captioned">
+          {b.items.map(({ title, credit, ...media }) => (
+            <figure>
+              <MediaSlot {...media} />
+              <figcaption><strong>{title}</strong> - {credit}</figcaption>
+            </figure>
+          ))}
+          {b.logo && (
+            <div class="logo">
+              {b.logo.src ? <img src={b.logo.src} alt={b.logo.alt ?? ''} loading="lazy" /> : <span class="display">Logo</span>}
+            </div>
+          )}
+        </div>
+      );
+    case 'lineup':
+      return (
+        <div class="lineup">
+          {b.items.map(({ title, ...media }) => (
+            <figure><MediaSlot {...media} /><figcaption class="display">{title}</figcaption></figure>
+          ))}
+        </div>
+      );
+    case 'quote':
+      return (
+        <div class="quote">
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            {[18, 34, 52, 72, 94].map((r, i) => (
+              <ellipse rx={r} ry={r * (0.86 + (i % 2) * 0.08)} transform={`rotate(${i * 37})`} />
+            ))}
+          </svg>
+          <p set:html={b.text} />
+        </div>
+      );
+    case 'track':
+      return (
+        <div class="track" style={`--tint:${b.tint}`}>
+          <h3 class="display">{b.title}<small>{b.subtitle}</small></h3>
+          <span class="index display">{b.index}</span>
+          <p class="wordmark display">{b.wordmark}</p>
+        </div>
+      );
+  }
+})}
+
+<style>
+  .stack { display: grid; gap: var(--seam); margin-bottom: var(--seam); }
+  .column { width: 71.4%; margin-inline: auto; }
+  .video { padding: calc(44 * var(--u)) 0; }
+
+  .grid { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: var(--seam); margin-bottom: var(--seam); }
+  .cols-2 { --cols: 2; }
+  .cols-3 { --cols: 3; }
+  .cols-4 { --cols: 4; }
+  .grid.spaced { row-gap: calc(58 * var(--u)); margin-bottom: calc(29 * var(--u)); }
+
+  .row { display: flex; gap: var(--seam); }
+  .row > div { min-width: 0; }
+
+  .captioned {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(18 * var(--u));
+    padding: calc(95 * var(--u)) calc(46 * var(--u)) calc(105 * var(--u));
+    background: var(--panel);
+  }
+  figcaption { margin-top: calc(13 * var(--u)); color: #8a8a8a; font-size: 0.72em; }
+  .captioned strong { font-size: 1.12em; font-weight: 600; }
+  .logo { display: grid; place-items: center; font-size: calc(36 * var(--u)); padding-bottom: calc(24 * var(--u)); }
+
+  .lineup {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: calc(118 * var(--u));
+    padding: calc(80 * var(--u)) calc(90 * var(--u));
+    background: var(--panel);
+  }
+  .lineup figcaption { color: #aaa; font-size: max(9px, calc(9 * var(--u))); font-weight: 500; }
+
+  .quote { position: relative; display: grid; place-items: center; height: max(280px, calc(554 * var(--u))); background: #0f0f0f; text-align: center; font-size: 0.85em; }
+  .quote > * { grid-area: 1 / 1; }
+  .quote svg { width: 26%; min-width: 160px; }
+  .quote ellipse { fill: none; stroke: #4a4a4a; stroke-width: 0.8; }
+  .quote p { position: relative; padding: 0 24px; }
+
+  .track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    height: calc(346 * var(--u));
+    padding: calc(54 * var(--u)) calc(90 * var(--u));
+    background: #000;
+    font-size: max(12px, calc(16 * var(--u)));
+  }
+  .track h3 { font-size: 1em; }
+  .track small { display: block; margin-top: 0.2em; font-size: 0.8em; font-weight: 400; }
+  .index { font-size: 0.8em; }
+  .wordmark { grid-column: 1 / -1; min-width: 0; overflow: hidden; font-size: calc(74 * var(--u)); background: linear-gradient(180deg, #fff, var(--tint) 45%, color-mix(in srgb, var(--tint), #000 45%)); background-clip: text; color: transparent; }
+
+  @media (max-width: 760px) {
+    .column { width: 100%; }
+    .captioned { grid-template-columns: 1fr 1fr; gap: 20px 12px; padding: 48px 20px; }
+    figcaption { margin-top: 8px; font-size: 13px; }
+    .logo { font-size: 20px; padding: 0; }
+    .cols-4 { --cols: 2; }
+    .lineup { grid-template-columns: 1fr 1fr; gap: 28px 40px; padding: 48px 32px; }
+    .track { height: auto; min-height: 210px; padding: 32px 24px; }
+    .wordmark { font-size: 9vw; }
+  }
+</style>
+
+<script>
+  import { reducedMotion, whenVisible } from '../scripts/when-visible';
+  // Looping clips load and play only near the viewport.
+  document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => {
+    if (reducedMotion.matches) { v.controls = true; return; }
+    whenVisible(v, (on) => { on ? v.play().catch(() => {}) : v.pause(); }, '200px');
+  });
+</script>

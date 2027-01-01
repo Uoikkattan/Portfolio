@@ -1,0 +1,108 @@
+---
+import { hero, projects } from '../data/site';
+const links = [
+  { id: 'about', label: 'Me' },
+  ...projects.map((p) => ({ id: p.id, label: p.navLabel })),
+  { id: 'contact', label: 'Contact' },
+];
+---
+
+<header class="nav" id="site-nav" inert>
+  <a class="home display" href="#top">{hero.word}</a>
+  <button class="toggle display" type="button" aria-expanded="false" aria-controls="nav-links">
+    Menu <span class="tri"></span>
+  </button>
+  <nav id="nav-links" aria-label="Sections">
+    {links.map((l) => <a class="display" href={`#${l.id}`}>{l.label}</a>)}
+  </nav>
+</header>
+
+<style>
+  .nav {
+    --tri: 0.75px;
+    position: fixed;
+    z-index: 20;
+    inset: 0 0 auto;
+    height: var(--nav-h);
+    padding: 0 calc(58 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 11px;
+    transform: translateY(-101%);
+    transition: transform 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .nav.show { transform: none; }
+  .home { color: var(--red); font-size: 13px; }
+  nav { display: flex; gap: clamp(14px, 2vw, 32px); }
+  nav a { padding: 12px 0; font-weight: 600; }
+  nav a:hover, nav a[aria-current] { color: var(--red); }
+  .toggle { display: none; }
+
+  @media (max-width: 760px) {
+    .nav { padding: 0 20px; }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 100%;
+      padding: 0 4px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .toggle .tri { transition: rotate 0.2s; }
+    .toggle[aria-expanded='true'] .tri { rotate: 90deg; }
+    nav {
+      display: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px 20px 20px;
+      background: var(--ink);
+      font-size: 16px;
+    }
+    .toggle[aria-expanded='true'] + nav { display: flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav { transition: none; }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('#site-nav')!;
+  const toggle = nav.querySelector<HTMLButtonElement>('.toggle')!;
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>('nav a')];
+  const open = (v: boolean) => toggle.setAttribute('aria-expanded', String(v));
+
+  toggle.addEventListener('click', () => open(toggle.getAttribute('aria-expanded') !== 'true'));
+  nav.addEventListener('click', (e) => (e.target as Element).closest('a') && open(false));
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    open(false);
+    toggle.focus();
+  });
+
+  // The bar stays out of the hero composition and appears once it has passed.
+  new IntersectionObserver(([entry]) => {
+    const show = !entry.isIntersecting;
+    nav.classList.toggle('show', show);
+    nav.inert = !show;
+    if (!show) open(false);
+  }, { rootMargin: '-80px 0px 0px' }).observe(document.querySelector('#top')!);
+
+  // Mark the section crossing the upper part of the viewport.
+  const spy = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const link = links.find((l) => l.hash === `#${target.id}`);
+      if (isIntersecting) link?.setAttribute('aria-current', 'true');
+      else link?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-25% 0px -74%' });
+  links.forEach((l) => spy.observe(document.querySelector(l.hash)!));
+</script>

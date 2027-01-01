@@ -1,0 +1,18 @@
+---
+import { contact } from '../data/site';
+interface Props { label?: string }
+const { label = contact.email } = Astro.props;
+const compose = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(contact.email)}`;
+---
+
+<a href={compose} data-mailto={`mailto:${contact.email}`} target="_blank" rel="noopener">{label}</a>
+
+<script>
+  // Phones and tablets open the mail app; computers open Gmail in a new tab.
+  if (matchMedia('(pointer: coarse)').matches) {
+    document.querySelectorAll<HTMLAnchorElement>('a[data-mailto]').forEach((a) => {
+      a.href = a.dataset.mailto!;
+      a.removeAttribute('target');
+    });
+  }
+</script>

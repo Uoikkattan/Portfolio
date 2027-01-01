@@ -1,0 +1,69 @@
+---
+import type { Media } from '../data/types';
+interface Props extends Media {
+  class?: string;
+  /** Fill the parent instead of using the ratio. */
+  fill?: boolean;
+  /** Load now instead of when scrolled near. */
+  eager?: boolean;
+}
+const { src, alt = '', type = 'image', ratio, tone = 'dark', fill, eager, label, class: cls } = Astro.props;
+const [w, h] = [1600, Math.round(1600 / ratio)];
+---
+
+<div class:list={['media', tone, { fill }, cls]} style={`--ratio:${ratio}`}>
+  {src && type === 'image' && <img src={src} alt={alt} width={w} height={h} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+  {src && type === 'loop' && (
+    /\.(gif|webp|avif)$/i.test(src)
+      ? <img src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" />
+      : <video data-autoplay src={src} aria-label={alt || undefined} muted loop playsinline preload="none" />
+  )}
+  {src && type === 'video' && <video src={src} aria-label={alt || undefined} controls playsinline preload="metadata" />}
+  {!src && (
+    <div class="empty" aria-hidden="true">
+      <i class="cross" style="--x:0%;--y:0%" /><i class="cross" style="--x:100%;--y:0%" />
+      <i class="cross" style="--x:0%;--y:100%" /><i class="cross" style="--x:100%;--y:100%" />
+      <span class="tri" /><span class="tri left" />
+      <span class:list={["kind", { named: label }]}>{label ?? type}</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .media {
+    position: relative;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    container-type: size;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  .media.fill { aspect-ratio: auto; position: absolute; inset: 0; }
+  .media :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+
+  .black { --bg: #000; --fg: #6a6a6a; }
+  .dark { --bg: #161616; --fg: #777; }
+  .mid { --bg: #8b8b8b; --fg: #111; }
+  .light { --bg: #dcdcdc; --fg: #111; }
+  .red { --bg: var(--red); --fg: #111; }
+
+  /* Placeholder reuses the reference's crosses and facing triangles. */
+  .empty {
+    --tri: clamp(0.5px, 0.18cqw, 1.2px);
+    position: absolute;
+    inset: 9cqmin;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .empty .cross { color: inherit; opacity: 0.6; }
+  .kind {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font: 500 clamp(9px, 1.6cqw, 16px) var(--display);
+    text-transform: uppercase;
+  }
+  .named { font-size: clamp(16px, 5cqw, 44px); font-weight: 800; color: #dcdcdc; }
+</style>

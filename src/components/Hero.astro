@@ -1,0 +1,104 @@
+---
+import CardWheel from './CardWheel.astro';
+import { hero } from '../data/site';
+const crosses = [49, 455, 777, 1181].flatMap((x) => [75, 477].map((y) => ({ x, y })));
+---
+
+<section class="hero" id="top">
+  <div class="stage">
+    {crosses.map(({ x, y }) => (
+      <i class:list={['cross', { inner: x > 49 && x < 1181 }]} style={`--x:${(x / 1231) * 100}%;--y:calc(${y} * var(--h))`} />
+    ))}
+    <span class="tri side l"></span><span class="tri left side r"></span>
+    <div class="bar"></div>
+    <p class="welcome display">{hero.welcome[0]}<br />{hero.welcome[1]}</p>
+    <div class="logo">{hero.logo ? <img src={hero.logo} alt={hero.name} width="440" height="440" /> : <span class="display">Logo</span>}</div>
+    <h1>
+      <span class="sr-only">{hero.word}</span>
+      <canvas class="display" data-word={hero.word} aria-hidden="true"></canvas>
+    </h1>
+    <noscript><p class="display fallback">{hero.word}</p></noscript>
+    <p class="name display">{hero.name}</p>
+    <p class="role display">{hero.role}</p>
+  </div>
+  <CardWheel />
+</section>
+
+<style>
+  .hero {
+    --h: var(--u); /* vertical unit of the top stage */
+    --edge: calc(174 * var(--u));
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: clip;
+  }
+  .stage { position: relative; height: calc(540 * var(--h)); }
+  .stage > * { position: absolute; }
+  .side { top: calc(277 * var(--h)); translate: 0 -50%; --tri: calc(1.45 * var(--u)); }
+  .side.l { left: calc(49 * var(--u)); }
+  .side.r { right: calc(49 * var(--u)); }
+  .bar {
+    left: 50%;
+    translate: -50% 0;
+    width: calc(196 * var(--u));
+    top: calc(75 * var(--h));
+    height: calc(403 * var(--h));
+    background: var(--red);
+  }
+  .welcome { left: var(--edge); top: calc(76 * var(--h)); font-size: calc(24 * var(--u)); line-height: 1.13; }
+  .logo {
+    right: var(--edge);
+    top: calc(75 * var(--h));
+    width: calc(48 * var(--u));
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    font-size: calc(8 * var(--u));
+  }
+  .logo:not(:has(img)) { border: calc(4 * var(--u)) solid; border-radius: 50%; }
+  /* A photo needs more room than a mark; greyscale keeps it in the palette. */
+  .logo:has(img) { width: calc(108 * var(--u)); }
+  .logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: max(2px, calc(3 * var(--u))) solid var(--ink); filter: grayscale(1) brightness(1.25); }
+  h1 {
+    left: var(--edge);
+    right: var(--edge);
+    top: calc(216 * var(--h));
+    height: calc(123 * var(--h));
+  }
+  canvas { width: 100%; height: 100%; }
+  .fallback { position: absolute; inset: calc(210 * var(--h)) 0 auto; text-align: center; font-size: 9vw; }
+  .name, .role {
+    top: calc(474 * var(--h));
+    translate: 0 -50%;
+    font-size: calc(13 * var(--u));
+    font-weight: 500;
+  }
+  .name { left: var(--edge); }
+  .role { right: var(--edge); }
+
+  @media (max-width: 900px) {
+    .hero { --edge: 11%; }
+    .welcome { font-size: clamp(17px, 2.9vw, 26px); }
+    .logo { width: clamp(38px, 6vw, 54px); font-size: 7px; border-width: 3px !important; }
+    .name, .role { font-size: clamp(9.5px, 1.6vw, 14px); }
+    .logo:has(img) { width: clamp(82px, 11vw, 104px); }
+    .side { --tri: 1px; }
+  }
+  @media (max-width: 600px) {
+    .hero { --h: 0.82px; --edge: 9%; }
+    .cross.inner { display: none; }
+    .bar { width: 28%; }
+    .side.l { left: 3.5%; }
+    .side.r { right: 3.5%; }
+    .welcome { font-size: 15px; }
+    h1 { top: calc(235 * var(--h)); height: calc(84 * var(--h)); }
+  }
+</style>
+
+<script>
+  import { warpWord } from '../scripts/warp-word';
+  import { cardWheel } from '../scripts/card-wheel';
+  document.querySelectorAll<HTMLCanvasElement>('canvas[data-word]').forEach(warpWord);
+  document.querySelectorAll<HTMLElement>('[data-wheel]').forEach(cardWheel);
+</script>

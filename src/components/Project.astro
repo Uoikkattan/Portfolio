@@ -1,0 +1,52 @@
+---
+import type { Project } from '../data/types';
+import MediaSlot from './MediaSlot.astro';
+import Blocks from './Blocks.astro';
+import LinkPills from './LinkPills.astro';
+type Props = Project;
+const { id, title, subtitle, description, stack, links, cover, blocks } = Astro.props;
+---
+
+<section class:list={{ bare: !blocks.length }} id={id} aria-labelledby={`${id}-title`}>
+  <header class="split">
+    <div class="copy">
+      <h2 class="display" id={`${id}-title`}>{title}{subtitle && <small>{subtitle}</small>}</h2>
+      <div class="details">
+        <p>{description}</p>
+        {stack && <ul class="stack" aria-label="Built with">{stack.map((s) => <li>{s}</li>)}</ul>}
+        {links && <LinkPills links={links} />}
+      </div>
+    </div>
+    <div class="cover"><MediaSlot {...cover} fill /></div>
+  </header>
+  <Blocks blocks={blocks} />
+</section>
+
+<style>
+  /* Without media below, keep the black band that separates projects. */
+  .bare { padding-bottom: calc(44 * var(--u)); background: #000; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; min-height: calc(554 * var(--u)); }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    padding: calc(99 * var(--u)) calc(76 * var(--u)) calc(66 * var(--u)) calc(71 * var(--u));
+    background: var(--paper);
+    color: var(--ink);
+  }
+  h2 { font-size: clamp(18px, calc(24 * var(--u)), 40px); }
+  small { display: block; margin-top: 0.35em; font-size: 0.72em; }
+  p { letter-spacing: 0.012em; }
+  .details { display: grid; gap: clamp(16px, calc(20 * var(--u)), 32px); }
+  .stack { display: flex; flex-wrap: wrap; gap: 0.2em 1.6em; font-weight: 700; }
+  .cover { position: relative; }
+  .cover :global(img) { object-position: left top; }
+
+  @media (max-width: 760px) {
+    .split { grid-template-columns: 1fr; }
+    .copy { min-height: 300px; padding: 48px 24px 40px; }
+    h2 { font-size: 22px; }
+    .cover { aspect-ratio: 1.11; }
+  }
+</style>

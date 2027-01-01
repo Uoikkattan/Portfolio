@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Project from '../components/Project.astro';
+import Contact from '../components/Contact.astro';
+import PhoneCard from '../components/PhoneCard.astro';
+import { projects } from '../data/site';
+---
+
+<Base>
+  <Nav />
+  <main>
+    <Hero />
+    <About />
+    {projects.map((project) => <Project {...project} />)}
+    <Contact />
+  </main>
+  <PhoneCard />
+</Base>

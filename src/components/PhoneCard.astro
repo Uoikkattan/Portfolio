@@ -1,0 +1,69 @@
+---
+import { contact, hero } from '../data/site';
+---
+
+<!-- Opened by any button with popovertarget="phone-card"; Esc or a click outside closes it. -->
+<div class="phone-card" id="phone-card" popover role="dialog" aria-labelledby="phone-card-name">
+  <button class="close" popovertarget="phone-card" popovertargetaction="hide" aria-label="Close"><i></i></button>
+  <img src={contact.photo} alt={hero.name} width="776" height="1101" />
+  <div class="details">
+    <h3 class="display" id="phone-card-name">{hero.name}</h3>
+    <p>{hero.role}</p>
+    <p class="number">{contact.phone}</p>
+  </div>
+</div>
+
+<style>
+  .phone-card {
+    width: min(340px, calc(100vw - 40px));
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 28px;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--ink);
+    text-align: center;
+    box-shadow: 0 0 70px rgb(0 0 0 / 0.42);
+  }
+  .phone-card::backdrop { background: rgb(0 0 0 / 0.6); }
+  img { width: 100%; height: auto; aspect-ratio: 1 / 1.1; object-fit: cover; object-position: 50% 15%; filter: grayscale(1) contrast(1.06); }
+  .details { padding: 22px 20px 26px; background: var(--red); }
+  h3 { font-size: 24px; }
+  p { margin-top: 4px; font-size: 16px; }
+  .number { margin-top: 14px; font-size: 25px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; user-select: all; }
+  .close {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .close i {
+    width: 18px;
+    height: 18px;
+    rotate: 45deg;
+    background:
+      linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .phone-card:popover-open { animation: rise 0.25s ease-out; }
+    @keyframes rise { from { opacity: 0; translate: 0 16px; } }
+  }
+  /* Landscape phones: photo beside the number so it all fits. */
+  @media (max-height: 480px) {
+    .phone-card { width: min(560px, calc(100vw - 40px)); }
+    .phone-card:popover-open { display: grid; grid-template-columns: 1fr 1.3fr; }
+    img { height: 100%; }
+    .details { align-content: center; }
+  }
+</style>
